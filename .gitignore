@@ -1,0 +1,63 @@
+# Compiled Object & Dependency files
+*.o
+*.d
+*.lo
+*.slo
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Static & Shared Libraries
+*.a
+*.la
+*.lai
+*.so
+*.so.*
+
+# Executables & Core Dumps
+*.out
+*.elf
+*.bin
+core
+core.*
+vgcore.*
+
+# Common Build Directories (if your Makefile outputs to a folder)
+build/
+bin/
+obj/
+
+# Kate Editor & LSP (clangd)
+*.kate-swp
+.kateproject
+.kateproject.d/
+.kateconfig
+*~
+.clangd/
+.cache/
+compile_commands.json
+
+# VS Code
+.vscode/
+
+
+# Linux Desktop (Nemo / Cinnamon thumbnails & trash)
+.directory
+.Trash-*
+
+# Windows Desktop (Thumbnails & Recycle Bin)
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Private Notes & Dumps
+dump
+dump/
+*.dump
+note
+note/
+*.note
+.note
+.note/
+
