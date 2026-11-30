@@ -1,46 +1,49 @@
-# Compiled Object & Dependency files
+# Object & dependency files
 *.o
+*.obj
 *.d
-*.lo
-*.slo
 
-# Precompiled Headers
+# Precompiled headers / modules
 *.gch
 *.pch
+*.pcm
 
-# Static & Shared Libraries
-*.a
-*.la
-*.lai
-*.so
-*.so.*
+# Preprocessed sources (gcc -E / clang -E debugging)
+*.i
+*.ii
+*.mi
+*.mii
 
-# Executables & Core Dumps
-*.out
-*.elf
-*.bin
-core
-core.*
-vgcore.*
+# Coverage & profiling (gcov / llvm-cov, gprof)
+*.gcda
+*.gcno
+*.gcov
+*.profraw
+*.profdata
+gmon.out
 
-# Common Build Directories (if your Makefile outputs to a folder)
-build/
-bin/
-obj/
-
-# Kate Editor & LSP (clangd)
-*.kate-swp
-.kateproject
-.kateproject.d/
-.kateconfig
-*~
-.clangd/
-.cache/
+# Clang
+*.plist
+.clangd
 compile_commands.json
 
-# VS Code
-.vscode/
 
+# Build output
+bin/
+build/
+*.exe
+*.dll
+*.a
+*.lib
+*.so
+*.dylib
+
+# Editor
+.vscode/
+*.swp
+
+# Tooling caches
+.cache/
 
 # Linux Desktop (Nemo / Cinnamon thumbnails & trash)
 .directory
@@ -51,13 +54,6 @@ Thumbs.db
 ehthumbs.db
 desktop.ini
 
-# Private Notes & Dumps
-dump
-dump/
-*.dump
-note
-note/
-*.note
-.note
-.note/
-
+# Local scratch space
+ignore/
+.nb
