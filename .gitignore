@@ -1,58 +1,58 @@
-# Object & dependency files
-*.o
-*.obj
+# Prerequisites
 *.d
 
-# Precompiled headers / modules
+# Object files
+*.o
+*.ko
+*.obj
+*.elf
+
+# Linker output
+*.ilk
+*.map
+*.exp
+
+# Precompiled Headers
 *.gch
 *.pch
-*.pcm
 
-# Preprocessed sources (gcc -E / clang -E debugging)
-*.i
-*.ii
-*.mi
-*.mii
-
-# Coverage & profiling (gcov / llvm-cov, gprof)
-*.gcda
-*.gcno
-*.gcov
-*.profraw
-*.profdata
-gmon.out
-
-# Clang
-*.plist
-.clangd
-compile_commands.json
-
-
-# Build output
-bin/
-build/
-*.exe
-*.dll
-*.a
+# Libraries
 *.lib
+*.a
+*.la
+*.lo
+
+# Shared objects (inc. Windows DLLs)
+*.dll
 *.so
+*.so.*
 *.dylib
 
-# Editor
-.vscode/
-*.swp
+# Executables
+*.exe
+*.out
+*.app
+*.i*86
+*.x86_64
+*.hex
 
-# Tooling caches
-.cache/
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
 
-# Linux Desktop (Nemo / Cinnamon thumbnails & trash)
-.directory
-.Trash-*
+# Kernel Module Compile Results
+*.mod*
+*.cmd
+.tmp_versions/
+modules.order
+Module.symvers
+Mkfile.old
+dkms.conf
 
-# Windows Desktop (Thumbnails & Recycle Bin)
-Thumbs.db
-ehthumbs.db
-desktop.ini
+# debug information files
+*.dwo
 
 # Local scratch space
 ignore/
