@@ -1,3 +1,5 @@
+<image src="images/lumini_trans.png">
+
 # Lumini Programming Language
 
 Lumini is a procedural, minimal, and approachable general-purpose programming language offering zero-cost, high-level abstractions alongside low-level control. Built for memory safety, predictable error handling, and raw speed, Lumini is designed to feel instantly familiar to developers coming from C, C++, Rust, Python, Ruby, and Lua while remaining accessible to beginners.
