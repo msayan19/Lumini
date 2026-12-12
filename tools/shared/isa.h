@@ -2,7 +2,7 @@
     Describtion : ISA definitions
     Version : 0.1
     Language : GNU C23
-    Author : Sayan Malik
+    Author : Sayan Malik (https://www.github.com/msayan19)
 
 
     NOTICE:
@@ -74,10 +74,10 @@ typedef enum : uint8_t {
     OP_TERM,       // Terminate Execution
     OP_SYS,        // System Call
 
-    OP_LM,         // Load
-    OP_SM,         // Store
-    OP_LC,         // Load from constant pool (rodata)
-    OP_LI,         // Load immediate from instruction
+    OP_LMU,         // Load Unsigned
+    OP_SMU,         // Store Unsigned
+    OP_LCU,         // Load from constant pool unsigned (rodata)
+    OP_LIU,         // Load immediate from instruction (unsigned)
 
     OP_CR,         // Copy Register
     OP_ZR,         // Zero Register (fill with 0)
