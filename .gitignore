@@ -57,3 +57,4 @@ dkms.conf
 # Local scratch space
 ignore/
 .nb
+.clangd
