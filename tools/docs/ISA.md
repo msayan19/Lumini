@@ -15,30 +15,14 @@
     - [Jumps \& Branches (Group 5)](#jumps--branches-group-5)
     - [Stack \& Subroutine (Group 6)](#stack--subroutine-group-6)
   - [D. *Assembly \& Behaviour*](#d-assembly--behaviour)
+  - [E. *Configurations*](#e-configurations)
 
 ## A. *Registers*
 
 * **Supported Type**: Unsigned integer
 * **Size**: `8` byte (`64-bit`)
 * **Register Count**: `256`
-* **Reserved Registers**: `8`
-
-| Register Index | Name | Purpose | Permission (to program) | VM Use |
-| --- | --- | --- | --- | --- |
-| `0` | `PC` (Program Counter) | Stores address of next instruction to execute | `Read Only` | Full |
-| `1` | `SP` (Stack Pointer) | Stores address of stack's head | `Read Only` | Full |
-| `2` | `EC` (Exception Code) | Stores Exception code set by several conditions | `Read Only` | Full |
-| `3` | `FLAG` | Stores flags from different operations such as arithmetic or comparison | `Read Only` | Full |
-| `4` | `A` (Address) | Stores Memory Addresses | `Read / Write` | Partial |
-| `5` | `T` (Temporary) | Stores Temporary Data | `Read / Write` | Partial |
-| `6` | `R0` (Reserved 0) | Currently Reserved for future use | `Read / Write` | None (may change on updates) |
-| `7` | `R1` (Reserved 1) | Currently Reserved for future use | `Read / Write` | None (may change on updates) |
-| `8` to `255` | `R8`, `R9`, ... `R255` | Program's Use (specified by ABI) | `Read / Write` | None |
-
-**NOTE:**
-* *Full VM Use* means it is not meant for program's use and are read only.
-* *Partial VM Use* means it can be used by VM & program is allowed to read / edit it.
-* *None VM Use* means it is not used by VM & is completely free to be used by program.
+* **VM Reserved**: `8` (r0 - r7)
 
 ## B. *Instruction*
 **Size**: `4` bytes (`32-bit`) - fixed size
@@ -47,10 +31,12 @@
 | Byte Offset | Name | Purpose |
 | --- | --- | --- |
 | `0` | `op` (Opcode) | Stores Operation being executed |
-| `1` | `ra` (Operand A) | Stores Register Index |
+| `1` | `ra` (Operand A) | Stores Register Index / Data |
 | `2` | `rb` (Operand B) | Stores Register Index / Data |
 | `3` | `rc` (Operand C) | Stores Register Index / Data |
 
+* if `imm16` is used. it uses last 2 bytes of instruction. (rb & rc).
+* if `imm24` is used. it uses last 3 bytes of instruction. (ra,rb & rc).
 
 ## C. *Instruction Set*
 
@@ -122,34 +108,51 @@
 | --- | --- | --- | --- |
 | `OP_NOP` | None | Performs no action | None |
 | `OP_TERM` | None | Stops VM execution flow | Halts execution |
-| `OP_SYS` | `ra`, `rb` | Triggers a system interrupt or call | Dependent on system routine |
+| `OP_SYS` | None | Executes the system call identified by `SCC` (`r4`) | Updates `ret0`–`ret7`; unused return registers are zeroed |
 | `OP_LM` | `ra`, `rb` | Loads value from address in `rb` into `ra` | None |
 | `OP_SM` | `ra`, `rb` | Stores value from `ra` into address in `rb` | Modifies memory |
 | `OP_LC` | `ra`, `rb` | Loads constant pool entry `rb` into `ra` | None |
-| `OP_LI` | `ra`, `imm` | Loads immediate value into `ra` | None |
+| `OP_LI` | `ra`, `imm16` | Loads immediate value into `ra` | None |
 | `OP_CR` | `ra`, `rb` | Copies register `rb` content to `ra` | None |
 | `OP_ZR` | `ra` | Sets register `ra` to `0` | None |
-| `OP_UADD` | `ra`, `rb`, `rc` | Computes `rb + rc`, stores in `ra` | Updates `FLAG` |
-| `OP_USUB` | `ra`, `rb`, `rc` | Computes `rb - rc`, stores in `ra` | Updates `FLAG` |
-| `OP_UMUL` | `ra`, `rb`, `rc` | Computes `rb * rc`, stores in `ra` | Updates `FLAG` |
-| `OP_UDIV` | `ra`, `rb`, `rc` | Computes `rb / rc`, stores in `ra` | Updates `FLAG` |
-| `OP_UREM` | `ra`, `rb`, `rc` | Computes `rb % rc`, stores in `ra` | Updates `FLAG` |
+| `OP_UADD` | `ra`, `rb`, `rc` | Computes `rb + rc`, stores in `ra` | Updates `FL` |
+| `OP_USUB` | `ra`, `rb`, `rc` | Computes `rb - rc`, stores in `ra` | Updates `FL` |
+| `OP_UMUL` | `ra`, `rb`, `rc` | Computes `rb * rc`, stores in `ra` | Updates `FL` |
+| `OP_UDIV` | `ra`, `rb`, `rc` | Computes `rb / rc`, stores in `ra` | Updates `FL` |
+| `OP_UREM` | `ra`, `rb`, `rc` | Computes `rb % rc`, stores in `ra` | Updates `FL` |
 | `OP_SL` | `ra`, `rb`, `rc` | Shifts `rb` left by `rc`, stores in `ra` | None |
 | `OP_SR` | `ra`, `rb`, `rc` | Shifts `rb` right by `rc`, stores in `ra` | None |
 | `OP_AND` | `ra`, `rb`, `rc` | Bitwise AND of `rb` and `rc`, stores in `ra` | None |
 | `OP_OR` | `ra`, `rb`, `rc` | Bitwise OR of `rb` and `rc`, stores in `ra` | None |
 | `OP_NOT` | `ra`, `rb` | Bitwise NOT of `rb`, stores in `ra` | None |
 | `OP_XOR` | `ra`, `rb`, `rc` | Bitwise XOR of `rb` and `rc`, stores in `ra` | None |
-| `OP_CUE` | `ra`, `rb`, `rc` | Sets `ra` if `rb == rc` | Updates `FLAG` |
-| `OP_CUG` | `ra`, `rb`, `rc` | Sets `ra` if `rb > rc` | Updates `FLAG` |
-| `OP_CUL` | `ra`, `rb`, `rc` | Sets `ra` if `rb < rc` | Updates `FLAG` |
+| `OP_CUE` | `ra`, `rb`, `rc` | Sets `ra` if `rb == rc` | Updates `FL` |
+| `OP_CUG` | `ra`, `rb`, `rc` | Sets `ra` if `rb > rc` | Updates `FL` |
+| `OP_CUL` | `ra`, `rb`, `rc` | Sets `ra` if `rb < rc` | Updates `FL` |
 | `OP_J` | `ra` | Sets `PC` to absolute address in `ra` | Modifies `PC` |
-| `OP_JI` | `imm` | Sets `PC` to immediate instruction index | Modifies `PC` |
-| `OP_RBEC` | `ra`,`rb` | Relative jump if equal conditions `(FLAGS == reg[ra])`| Modifies `PC` |
-| `OP_RBUC` | `ra`,`rb` | Relative jump if unequal conditions `(FLAGS != reg[ra])` | Modifies `PC` |
-| `OP_IRBEC` | `ra`, `imm` | Immediate Relative jump if equal conditions `(FLAGS == reg[ra])`| Modifies `PC` |
-| `OP_IRBUC` | `ra`, `imm` | Immediate Relative jump if unequal conditions `(FLAGS != reg[ra])`| Modifies `PC` |
+| `OP_JI` | `imm24` | Sets `PC` to immediate instruction index | Modifies `PC` |
+| `OP_RBEC` | `ra`,`rb` | Relative jump if equal conditions `(FL == reg[ra])`| Modifies `PC` |
+| `OP_RBUC` | `ra`,`rb` | Relative jump if unequal conditions `(FL != reg[ra])` | Modifies `PC` |
+| `OP_IRBEC` | `ra`, `imm16` | Immediate Relative jump if equal conditions `(FL == reg[ra])`| Modifies `PC` |
+| `OP_IRBUC` | `ra`, `imm16` | Immediate Relative jump if unequal conditions `(FL != reg[ra])`| Modifies `PC` |
 | `PUSH` | `ra` | Pushes register `ra` onto the stack | Increments `SP`, modifies stack |
 | `POP` | `ra` | Pops top of stack into register `ra` | Decrements `SP`, reads stack |
+| `PUSHM` | `ra`, `rb`| Pushes registers, starts from `ra`; count: `rb` | Increments `SP`, modifies stack; sets EC to `EXC_INVALID_OP` if `ra+rb` > 256 |
+| `POPM` | `ra`, `rb` | Pops registers, starts from `ra`; count: `rb` | Decrements `SP`, reads stack; sets EC to `EXC_INVALID_OP` if `ra+rb` > 256 |
 | `CALL` | `ra` | Calls subroutine at address `ra`, saves return address | Modifies `PC`, `SP`, stack memory |
 | `RET` | None | Returns from subroutine | Modifies `PC`, `SP` |
+
+## E. *Configurations*
+* FL (Flag) register:
+* NOTE: the bit 1 if indication is true. 0 if false.
+
+| Bit / Bit Range | Name | Indication | Updated By (opcode) |
+| --- | --- | --- | --- |
+| 0 | UOF | Unsigned Over Flow | `UADD`,`UMUL` |
+| 1 | UUF | Unsigned Under Flow | `USUB` |
+| 2 | SOF | Signed Overflow (Reserved For Future) | NONE |
+| 3 | SUF | Signed Underflow (Reserved For Future) | NONE |
+| 4 | EQ | Equal | `CUE` |
+| 5 | GT | Greater Than | `CUG` |
+| 6 | LT | Less Than | `CUL` |
+| 7 - 63 | Reserved | `-` | `-` |

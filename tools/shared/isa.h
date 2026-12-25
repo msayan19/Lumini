@@ -1,8 +1,8 @@
 /*
-    Describtion : ISA definitions
-    Version : 0.1
-    Language : GNU C23
-    Author : Sayan Malik (https://www.github.com/msayan19)
+    Description : ISA definitions
+    Version     : 0.1
+    Language    : GNU C23
+    Author      : Sayan Malik (https://www.github.com/msayan19)
 
 
     NOTICE:
@@ -23,96 +23,133 @@
 */
 
 /**
- * NOTE: The ISA Features seperate memory regions for stablity.
+ * NOTE: The ISA features separate memory regions for stability.
  * Regions:
-    * Progam Space: Seperate Memory region where the bytecode lives.
-    * Memory : Primary Memory holding data & heap.
-    * Stack : Stack holding local values & addresses.
-    * Constand Memory Pool (rodata) : Separated to not eventualy edit constant data.
-
- * Alignment Across Regions:
-    * 8 byte: Memory, rodata, stack
-    * 4 byte: program space
+ *   - Program Space: Separate memory region where bytecode instructions live.
+ *   - Primary Memory: Holds data (.data) and heap storage.
+ *   - Stack: Separate fixed region holding local values and call state.
+ *   - Constant Data Pool (rodata): Read-only constant data.
+ *
+ * Alignment across regions:
+ *   - 8 bytes: Primary memory, rodata, stack, and 64-bit registers/values
+ *   - 4 bytes: Program space (32-bit fixed-width instructions)
  */
 
 #pragma once
 
-
-#define ISA_VERSION_MAJOR 0
-#define ISA_VERSION_MINOR 1
-
 #include <stdint.h>
+
+#define ISA_VERSION_MAJOR 0U
+#define ISA_VERSION_MINOR 1U
+
+#define REGISTER_COUNT     256U
+#define RESERVED_REGISTERS 8U
 
 typedef union {
     uint64_t u64;
 } reg_t;
 
-#define REGISTER_COUNT 256U		// Total Register
-#define RESERVED_REGISTERS 8U	// Reserved Registers
+// --- ABI-Governed Registers (r0 - r23) ---
+#define RPC      0U   // Program Counter (read-only to program)
+#define RSP      1U   // Stack Pointer (read-only to program)
+#define REC      2U   // Exception Code (read-only to program)
+#define RFL      3U   // Flag Register (read-only to program)
+#define RSCC     4U   // Syscall Code
+#define RRS1     5U   // Reserved 1
+#define RRS2     6U   // Reserved 2
+#define RRS3     7U   // Reserved 3
 
-// --- Read Only (R0 - R3) ---
-#define RPC     0U      // Register: PC (Program COunter)
-#define RSP     1U      // Register: SP (Stack Pointer)
-#define REC     2U      // Register: EC (Exception Code)
-#define RFLAG   3U      // Register: FLAG
+#define RARG0    8U   // Argument 0
+#define RARG1    9U   // Argument 1
+#define RARG2    10U  // Argument 2
+#define RARG3    11U  // Argument 3
+#define RARG4    12U  // Argument 4
+#define RARG5    13U  // Argument 5
+#define RARG6    14U  // Argument 6
+#define RARG7    15U  // Argument 7
 
-// --- Read & Write (R4 - R7) ---
-#define RA      4U      // Register: Address
-#define RT      5U      // Register: Temporary
-#define RR0     6U      // Register: Reserved 0
-#define RR1     7U		// Register: Reserved 1
+#define RRET0    16U  // Return 0
+#define RRET1    17U  // Return 1
+#define RRET2    18U  // Return 2
+#define RRET3    19U  // Return 3
+#define RRET4    20U  // Return 4
+#define RRET5    21U  // Return 5
+#define RRET6    22U  // Return 6
+#define RRET7    23U  // Return 7
 
+// --- Flag Register (FL / r3) Bit Masks ---
+#define FL_UOF   (1ULL << 0)  // Unsigned Overflow
+#define FL_UUF   (1ULL << 1)  // Unsigned Underflow
+#define FL_SOF   (1ULL << 2)  // Signed Overflow (reserved for future)
+#define FL_SUF   (1ULL << 3)  // Signed Underflow (reserved for future)
+#define FL_EQ    (1ULL << 4)  // Equal
+#define FL_GT    (1ULL << 5)  // Greater Than
+#define FL_LT    (1ULL << 6)  // Less Than
+
+// --- Instruction Encoding (32-bit fixed size) ---
 typedef struct {
-    uint8_t op;		// Opcode
-    uint8_t ra;		// Operand A
-    uint8_t rb;		// Operand B
-    uint8_t rc;		// Operand C
+    uint8_t op;   // Byte 0: Opcode
+    uint8_t ra;   // Byte 1: Operand A (register index or part of imm24)
+    uint8_t rb;   // Byte 2: Operand B (register index, high byte of imm16, or middle byte of imm24)
+    uint8_t rc;   // Byte 3: Operand C (register index, low byte of imm16, or low byte of imm24)
 } instruction_t;
 
+static inline uint16_t instr_imm16(instruction_t ins) {
+    return (uint16_t)(((uint16_t)ins.rb << 8) | (uint16_t)ins.rc);
+}
+
+static inline uint32_t instr_imm24(instruction_t ins) {
+    return ((uint32_t)ins.ra << 16) | ((uint32_t)ins.rb << 8) | (uint32_t)ins.rc;
+}
+
+// --- Opcodes (Group 0 - Group 6) ---
 typedef enum : uint8_t {
-    OP_NOP,
-    OP_TERM,       // Terminate Execution
-    OP_SYS,        // System Call
+    // Group 0: System
+    OP_NOP   = 0U,
+    OP_TERM  = 1U,
+    OP_SYS   = 2U,
 
-    OP_LMU,         // Load Unsigned
-    OP_SMU,         // Store Unsigned
-    OP_LCU,         // Load from constant pool unsigned (rodata)
-    OP_LIU,         // Load immediate from instruction (unsigned)
+    // Group 1: Data & Register
+    OP_LM    = 3U,
+    OP_SM    = 4U,
+    OP_LC    = 5U,
+    OP_LI    = 6U,
+    OP_CR    = 7U,
+    OP_ZR    = 8U,
 
-    OP_CR,         // Copy Register
-    OP_ZR,         // Zero Register (fill with 0)
+    // Group 2: Basic Arithmetic
+    OP_UADD  = 9U,
+    OP_USUB  = 10U,
+    OP_UMUL  = 11U,
+    OP_UDIV  = 12U,
+    OP_UREM  = 13U,
 
-    OP_UADD,       // Unsigned Addition
-    OP_USUB,       // Unsigned Substraction
-    OP_UMUL,       // Unsigned Multiplication
-    OP_UDIV,       // Unsigned Division
-    OP_UREM,       // Unsigned Remainder
+    // Group 3: Bitwise & Shift Operations
+    OP_SL    = 14U,
+    OP_SR    = 15U,
+    OP_AND   = 16U,
+    OP_OR    = 17U,
+    OP_NOT   = 18U,
+    OP_XOR   = 19U,
 
-    OP_SL,         // Shift Left
-    OP_SR,         // Shift Right
+    // Group 4: Conditional
+    OP_CUE   = 20U,
+    OP_CUG   = 21U,
+    OP_CUL   = 22U,
 
-    OP_AND,        // bitwise AND
-    OP_OR,         // bitwise OR
-    OP_NOT,        // bitwise NOT
-    OP_XOR,        // bitwise XOR
+    // Group 5: Jumps & Branches
+    OP_J     = 23U,
+    OP_JI    = 24U,
+    OP_RBEC  = 25U,
+    OP_RBUC  = 26U,
+    OP_IRBEC = 27U,
+    OP_IRBUC = 28U,
 
-    OP_CUE,        // Conditional Unsigned Equality
-    OP_CUG,        // Conditional Unsigned Greater
-    OP_CUL,        // Conditional Unsigned Less
-
-    OP_J,          // Jump (Absolute address)
-    OP_JI,         // Jump Immediate (Instruction Addressed)
-
-    OP_RBEC,       // Relative Branch on Equal Conditions
-    OP_RBUC,       // Relative Branch on Unequal Conditions
-
-    OP_IRBEC,      // Immediate Relative Branch on Equal Conditions
-    OP_IRBUC,      // Immediate Relative Branch on Unequal Conditions
-
-    PUSH,          // Push to stack
-    POP,           // Pop from stack
-    PUSHM,         // Push multiple
-    POPM,          // Pop multiple
-    CALL,          // Call a subroutine
-    RET,           // Return from a subroutine
+    // Group 6: Stack & Subroutine
+    PUSH     = 29U,
+    POP      = 30U,
+    PUSHM    = 31U,
+    POPM     = 32U,
+    CALL     = 33U,
+    RET      = 34U,
 } opcode_t;
