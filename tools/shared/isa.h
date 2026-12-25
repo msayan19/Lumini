@@ -94,11 +94,11 @@ typedef struct {
     uint8_t rc;   // Byte 3: Operand C (register index, low byte of imm16, or low byte of imm24)
 } instruction_t;
 
-static inline uint16_t instr_imm16(instruction_t ins) {
+[[maybe_unused]] static inline uint16_t instr_imm16(instruction_t ins) {
     return (uint16_t)(((uint16_t)ins.rb << 8) | (uint16_t)ins.rc);
 }
 
-static inline uint32_t instr_imm24(instruction_t ins) {
+[[maybe_unused]] static inline uint32_t instr_imm24(instruction_t ins) {
     return ((uint32_t)ins.ra << 16) | ((uint32_t)ins.rb << 8) | (uint32_t)ins.rc;
 }
 
