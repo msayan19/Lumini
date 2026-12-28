@@ -54,6 +54,9 @@ dkms.conf
 # debug information files
 *.dwo
 
+# VS Code
+.vscode/
+
 # Local scratch space
 ignore/
 .nb
