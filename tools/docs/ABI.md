@@ -47,7 +47,7 @@
 ## Memory Model
 **Memory Spaces**
 | Name | Purpose | Alignment |
-| --- | --- |
+| --- | --- | --- |
 | Program (codename: `program`) | Stores program instructions | `4` bytes |
 | Primary Memory (codename: `memory` or `mem`) | Heap storage, data storage (.data section) | `8` bytes |
 | Constant Data Pool (codename: `rodata`) | Stores Read-Only Constant Data | `8` bytes |

@@ -127,7 +127,9 @@ typedef struct {
     uint8_t  padding[ABI_HEADER_PADDING_SIZE];
 } binary_header_t;
 
-#define ABI_FILE_IDENTIFIER {'L','B','C','F','I','L','E','\0'}
+#define ABI_FILE_IDENTIFIER { \
+    'L', 'B', 'C', 'F', 'I', 'L', 'E', '\0' \
+};
 
 static_assert(sizeof(binary_header_t) == ABI_HEADER_SIZE,
               "Lumini ABI binary header must be 64 bytes");
