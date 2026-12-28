@@ -29,15 +29,15 @@ Lumini is a procedural, minimal, and approachable general-purpose programming la
 - [x] Application Binary Interface (ABI) v0.1
 - [x] ISA documentation
 - [x] ABI documentation
-- [ ] Finalize and validate register conventions
-- [ ] Define memory layout and memory management rules
-- [ ] Specify exception propagation and handling
-- [ ] Define the binary file format (LBC)
-  - [ ] File header and metadata
-  - [ ] Instruction section
-  - [ ] Read-only data section
-  - [ ] Initialized data section
-  - [ ] Format validation and versioning
+- [x] Finalize and validate register conventions
+- [x] Define memory layout and memory management rules
+- [x] Specify exception propagation and handling
+- [x] Define the binary file format (LBC)
+  - [x] File header and metadata
+  - [x] Instruction section
+  - [x] Read-only data section
+  - [x] Initialized data section
+  - [x] Format validation and versioning
 
 </details>
 
