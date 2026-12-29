@@ -24,6 +24,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <stdio.h>
 
 #include "abi.h"
 #include "isa.h"
@@ -46,26 +47,30 @@
  * lifetime of the open handle until `lbc_close_file()` is called.
  */
 typedef struct {
-    binary_header_t header;        /* Parsed binary format header */
+    bytecode_header_t header;        /* Parsed binary format header */
     const instruction_t *program;  /* Executable instruction stream */
     const uint8_t *rodata;         /* Read-only initialized constant data */
     const uint8_t *data;           /* Read-write initialized mutable data */
+
+    // File Pointer
+    FILE* fp;
 } lbc_file;
 
 /**
  * @brief Status and error codes returned by LBC loader and validation routines.
  */
 typedef enum {
-    /* File I/O status codes */
-    LBC_SCODE_FILE_OPEN_SUCCESS = 0, /* File opened and validated successfully */
-    LBC_SCODE_FILE_NOT_FOUND,        /* Target file does not exist */
-    LBC_SCODE_FILE_ACCESS_DENIED,    /* Insufficient permissions to read file */
-    LBC_SCODE_FILE_CLOSED,           /* File handle is closed or uninitialized */
+    LBC_SCODE_BAD_ARGUMENT 			= -1,		/* BAD arguments passed to functions. example: nullptr to a filepath/name */
+    /* File I/O status codes */					
+    LBC_SCODE_FILE_OPEN_SUCCESS 	= 0, 		/* File opened and validated successfully */
+    LBC_SCODE_FILE_NOT_FOUND		= 1,        /* Target file does not exist */
+    LBC_SCODE_FILE_ACCESS_DENIED	= 2, 		/* Insufficient permissions to read file */
+    LBC_SCODE_FILE_CLOSED			= 3,        /* File handle is closed or uninitialized */
 
     /* Format and bytecode verification codes */
-    LBC_SCODE_INVALID_FILE_FORMAT,   /* structure does not match LBC */
-    LBC_SCODE_BAD_FILE,              /* Violates layout, alignment, size, or bounds rules */
-    LBC_SCODE_BAD_PROGRAM            /* Invalid opcodes, bad offsets, or unsafe runtime state */
+    LBC_SCODE_INVALID_FILE_FORMAT	= 4,   		/* structure does not match LBC */
+    LBC_SCODE_BAD_FILE				= 5,		/* Violates layout, alignment, size, or bounds rules */
+    LBC_SCODE_BAD_PROGRAM			= 6			/* Invalid opcodes, bad offsets, or unsafe runtime state */
 } LBC_SCODE;
 
 /* ==========================================================================
@@ -113,3 +118,13 @@ uint8_t *lbc_get_data(const lbc_file *f);
  * Lifetime is tied to `f`; do not free or outlive `lbc_close_file()`.
  */
 const uint8_t *lbc_get_program(const lbc_file *f);
+
+/* ==========================================================================
+ * Helper Functions
+ * ========================================================================== */
+
+/**
+ * @brief Checks & verifies a Bytecode file's header
+ * @return `true` if valid. `false` if invalid */
+
+bool lbc_verify_header(const bytecode_header_t *header);

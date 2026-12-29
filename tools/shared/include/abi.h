@@ -29,10 +29,17 @@
 
 #include "isa.h"
 
+/* ==========================================================================
+ * Version Constants
+ * ========================================================================== */
+
 #define ABI_VERSION_MAJOR 0U
 #define ABI_VERSION_MINOR 1U
 
-// Data and memory layout
+/* ==========================================================================
+ * Data & Memory Layout Configurations
+ * ========================================================================== */
+
 #define ABI_VALUE_SIZE             8U
 #define ABI_VALUE_ALIGNMENT        8U
 #define ABI_STACK_ALIGNMENT        8U
@@ -40,7 +47,10 @@
 #define ABI_RODATA_ALIGNMENT       8U
 #define ABI_PROGRAM_ALIGNMENT      4U
 
-// Binary format
+/* ==========================================================================
+ * Binary Format Configurations
+ * ========================================================================== */
+
 #define ABI_HEADER_SIZE            64U
 #define ABI_FILE_IDENTIFIER_SIZE   8U
 #define ABI_HEADER_PADDING_SIZE    40U
@@ -52,7 +62,10 @@
 #define ABI_HEADER_ENTRY_OFFSET       0x14U
 #define ABI_HEADER_PADDING_OFFSET     0x18U
 
-// Calling convention
+/* ==========================================================================
+ * Calling Conventions
+ * ========================================================================== */
+
 #define ABI_RESERVED_REGISTER_COUNT  8U
 #define ABI_ARGUMENT_REGISTER_COUNT  8U
 #define ABI_RETURN_REGISTER_COUNT    8U
@@ -62,7 +75,10 @@
 #define ABI_SAVED_REGISTER_START     128U
 #define ABI_SAVED_REGISTER_END       255U
 
-// System calls
+/* ==========================================================================
+ * System Call ID Mapping
+ * ========================================================================== */
+
 typedef enum {
     SYSCALL_WRITE = 0U,
     SYSCALL_READ  = 1U,
@@ -100,7 +116,10 @@ typedef enum {
     SEEK_END = 2U,
 } seek_whence_t;
 
-// Exception and status codes
+/* ==========================================================================
+ * Exception & Status Codes
+ * ========================================================================== */
+
 typedef enum {
     EXC_NONE            = 0U,
     EXC_DIV_ZERO        = 1U,
@@ -117,7 +136,10 @@ typedef enum {
     EXC_BAD_ARG         = 12U,
 } exception_t;
 
-// Lumini bytecode file header
+/* ==========================================================================
+ * Lumini Bytecode File (LBC) Header Structure & Config
+ * ========================================================================== */
+
 typedef struct {
     uint8_t  identifier[ABI_FILE_IDENTIFIER_SIZE];
     uint32_t instruction_count;
@@ -125,12 +147,12 @@ typedef struct {
     uint32_t data_size;
     uint32_t entry_point;
     uint8_t  padding[ABI_HEADER_PADDING_SIZE];
-} binary_header_t;
+} bytecode_header_t;
 
 #define ABI_FILE_IDENTIFIER { \
     'L', 'B', 'C', 'F', 'I', 'L', 'E', '\0' \
 };
 
-static_assert(sizeof(binary_header_t) == ABI_HEADER_SIZE,
+static_assert(sizeof(bytecode_header_t) == ABI_HEADER_SIZE,
               "Lumini ABI binary header must be 64 bytes");
 
