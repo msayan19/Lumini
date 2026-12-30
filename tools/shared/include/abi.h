@@ -111,10 +111,10 @@ typedef enum {
 
 // seek(whence) values
 typedef enum {
-    SEEK_SET = 0U,
-    SEEK_CUR = 1U,
-    SEEK_END = 2U,
-} seek_whence_t;
+    ABI_SEEK_SET = 0U,
+    ABI_SEEK_CUR = 1U,
+    ABI_SEEK_END = 2U,
+} abi_seek_whence_t;
 
 /* ==========================================================================
  * Exception & Status Codes
