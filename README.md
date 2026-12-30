@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/lumini_trans.png" alt="256x256" width="256" height="256">
+  <img src="assets/lumini.svg" alt="256x256" width="256" height="256">
 </p>   
 
 <h1 align="center"> Lumini Programming Language </h1>
@@ -150,24 +150,7 @@ Lumini is a procedural, minimal, and approachable general-purpose programming la
 </details>
 
 <details>
-<summary>📁 Phase 07 — AOT Compilation &amp; Native Targets</summary>
-
-*Extend Lumini beyond virtual-machine execution.*
-
-- [ ] Design native target architecture
-- [ ] Define target-specific code generation
-- [ ] Implement assembly generation
-- [ ] Implement native object generation
-- [ ] Implement object file handling
-- [ ] Implement linking support
-- [ ] Generate standalone machine binaries
-- [ ] Validate calling conventions and ABI compatibility
-- [ ] Add native execution tests
-
-</details>
-
-<details>
-<summary>📁 Phase 08 — Testing, Stability &amp; First Release</summary>
+<summary>📁 Phase 07 — Testing, Stability &amp; First Release</summary>
 
 *Prepare the first public release of Lumini.*
 
