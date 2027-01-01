@@ -69,7 +69,7 @@ typedef enum {
 
     /* Format and bytecode verification codes */
     LBC_SCODE_INVALID_FILE_FORMAT	= 4,   		/* structure does not match LBC */
-    LBC_SCODE_BAD_FILE				= 5,		/* Violates layout, alignment, size, or bounds rules */
+    LBC_SCODE_BAD_FILE				= 5,		/* Violates layout, header rules, alignment, size, or bounds rules */
     LBC_SCODE_BAD_PROGRAM			= 6			/* Invalid opcodes, bad offsets, or unsafe runtime state */
 } LBC_SCODE;
 
@@ -110,14 +110,14 @@ const uint8_t *lbc_get_rodata(const lbc_file *f);
  *
  * Lifetime is tied to `f`; do not free or outlive `lbc_close_file()`.
  */
-uint8_t *lbc_get_data(const lbc_file *f);
+const uint8_t *lbc_get_data(const lbc_file *f);
 
 /**
  * @brief Borrows a pointer to the instruction (`program`) byte buffer.
  *
  * Lifetime is tied to `f`; do not free or outlive `lbc_close_file()`.
  */
-const uint8_t *lbc_get_program(const lbc_file *f);
+const instruction_t *lbc_get_program(const lbc_file *f);
 
 /* ==========================================================================
  * Helper Functions

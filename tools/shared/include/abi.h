@@ -51,16 +51,17 @@
  * Binary Format Configurations
  * ========================================================================== */
 
-#define ABI_HEADER_SIZE            64U
-#define ABI_FILE_IDENTIFIER_SIZE   8U
-#define ABI_HEADER_PADDING_SIZE    40U
+#define ABI_HEADER_SIZE                 64U
+#define ABI_FILE_IDENTIFIER_SIZE        8U
+#define ABI_HEADER_PADDING_SIZE         40U
+#define ABI_FILE_MAX_SIZE               4'294'967'296U
 
-#define ABI_HEADER_IDENTIFIER_OFFSET 0x00U
-#define ABI_HEADER_INSTRUCTION_OFFSET 0x08U
-#define ABI_HEADER_RODATA_OFFSET      0x0CU
-#define ABI_HEADER_DATA_OFFSET        0x10U
-#define ABI_HEADER_ENTRY_OFFSET       0x14U
-#define ABI_HEADER_PADDING_OFFSET     0x18U
+#define ABI_HEADER_IDENTIFIER_OFFSET    0x00U
+#define ABI_HEADER_INSTRUCTION_OFFSET   0x08U
+#define ABI_HEADER_RODATA_OFFSET        0x0CU
+#define ABI_HEADER_DATA_OFFSET          0x10U
+#define ABI_HEADER_ENTRY_OFFSET         0x14U
+#define ABI_HEADER_PADDING_OFFSET       0x18U
 
 /* ==========================================================================
  * Calling Conventions
@@ -149,9 +150,7 @@ typedef struct {
     uint8_t  padding[ABI_HEADER_PADDING_SIZE];
 } bytecode_header_t;
 
-#define ABI_FILE_IDENTIFIER { \
-    'L', 'B', 'C', 'F', 'I', 'L', 'E', '\0' \
-};
+[[maybe_unused]] constexpr uint8_t ABI_FILE_IDENTIFIER[8] = {'L', 'B', 'C', 'F', 'I', 'L', 'E', '\0'};
 
 static_assert(sizeof(bytecode_header_t) == ABI_HEADER_SIZE,
               "Lumini ABI binary header must be 64 bytes");
